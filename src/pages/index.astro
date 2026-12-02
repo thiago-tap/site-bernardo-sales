@@ -33,7 +33,7 @@ const sobreTexto =
   dados.sobre?.apresentacao?.trim() ||
   dados.sobre?.resumo?.trim() ||
   'Atendimento personalizado com clareza de documentos e prazos.'
-const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
+const retratoPainel = urlRetratoSobre(dados)
 ---
 
 <Base
@@ -43,17 +43,40 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
   whatsapp={whatsapp}
   canonicalPath="/"
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    href="/marca/hero-assinatura-720.avif"
+    imagesrcset="/marca/hero-assinatura-720.avif 720w, /marca/hero-assinatura-1200.avif 1094w"
+    imagesizes="(min-width: 52rem) 55vw, 100vw"
+    fetchpriority="high"
+  />
   <section class="hero" data-hero>
     <div class="hero__media" aria-hidden="true">
-      <img
-        class="hero__foto"
-        src="/marca/hero-assinatura.png"
-        alt=""
-        width="1094"
-        height="900"
-        decoding="async"
-        fetchpriority="high"
-      />
+      <picture>
+        <source
+          type="image/avif"
+          srcset="/marca/hero-assinatura-720.avif 720w, /marca/hero-assinatura-1200.avif 1094w"
+          sizes="(min-width: 52rem) 55vw, 100vw"
+        />
+        <source
+          type="image/webp"
+          srcset="/marca/hero-assinatura-720.webp 720w, /marca/hero-assinatura-1200.webp 1094w"
+          sizes="(min-width: 52rem) 55vw, 100vw"
+        />
+        <img
+          class="hero__foto"
+          src="/marca/hero-assinatura-1200.jpg"
+          srcset="/marca/hero-assinatura-720.jpg 720w, /marca/hero-assinatura-1200.jpg 1094w"
+          sizes="(min-width: 52rem) 55vw, 100vw"
+          alt=""
+          width="1094"
+          height="900"
+          fetchpriority="high"
+        />
+      </picture>
     </div>
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
@@ -147,15 +170,42 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
 
   <section class="secao secao--marrom" id="sobre">
     <div class="envoltorio sobre-grade">
-      <img
-        class="sobre-retrato revelar"
-        src={retrato}
-        alt={`Retrato de ${marca}`}
-        width="720"
-        height="900"
-        loading="lazy"
-        decoding="async"
-      />
+      {
+        retratoPainel ? (
+          <img
+            class="sobre-retrato revelar"
+            src={retratoPainel}
+            alt={`Retrato de ${marca}`}
+            width="720"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <picture class="sobre-retrato revelar">
+            <source
+              type="image/avif"
+              srcset="/marca/retrato-480.avif 480w, /marca/retrato-720.avif 720w"
+              sizes="(min-width: 52rem) 22rem, 85vw"
+            />
+            <source
+              type="image/webp"
+              srcset="/marca/retrato-480.webp 480w, /marca/retrato-720.webp 720w"
+              sizes="(min-width: 52rem) 22rem, 85vw"
+            />
+            <img
+              src="/marca/retrato-720.jpg"
+              srcset="/marca/retrato-480.jpg 480w, /marca/retrato-720.jpg 720w"
+              sizes="(min-width: 52rem) 22rem, 85vw"
+              alt={`Retrato de ${marca}`}
+              width="720"
+              height="900"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        )
+      }
       <div class="sobre-texto revelar">
         <header class="secao__cabeca" style="margin-bottom:0.35rem">
           <p class="secao__olho">Sobre</p>
