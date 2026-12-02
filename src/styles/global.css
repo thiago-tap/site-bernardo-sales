@@ -293,6 +293,12 @@ a {
   overflow: hidden;
 }
 
+.hero__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hero__media::after {
   content: '';
   position: absolute;
@@ -380,6 +386,11 @@ a {
     z-index: 0;
     /* Diagonal no estilo do site atual */
     clip-path: polygon(64% 0, 100% 0, 100% 100%, 48% 100%);
+  }
+
+  .hero__media picture {
+    position: absolute;
+    inset: 0;
   }
 
   .hero__media::after {
@@ -630,6 +641,20 @@ a {
   object-position: center 15%;
   border: 1px solid color-mix(in srgb, var(--ouro) 45%, transparent);
   box-shadow: 0 24px 48px color-mix(in srgb, #000 35%, transparent);
+}
+
+picture.sobre-retrato {
+  display: block;
+  overflow: hidden;
+  object-fit: unset;
+}
+
+picture.sobre-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
 }
 
 .sobre-texto {

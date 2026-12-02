@@ -1,9 +1,8 @@
 ---
-import '@fontsource/eb-garamond/500.css'
-import '@fontsource/eb-garamond/600.css'
-import '@fontsource/eb-garamond/700.css'
-import '@fontsource/source-sans-3/400.css'
-import '@fontsource/source-sans-3/600.css'
+/* Só latin: pt-BR (ã/ç/á) cabe em Latin-1; latin-ext sem unicode-range compete e pode sumir ASCII. */
+import '@fontsource/eb-garamond/latin-600.css'
+import '@fontsource/source-sans-3/latin-400.css'
+import '@fontsource/source-sans-3/latin-600.css'
 import '../styles/global.css'
 import Consentimento from '../components/Consentimento.astro'
 import Flutuantes from '../components/Flutuantes.astro'
@@ -71,6 +70,7 @@ const gtmId = dados.analytics?.gtmId?.trim() || ''
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:image" content="/marca/icone-270.png" />
+    <slot name="head" />
     <TagsGoogle onde="head" gaId={gaId} gtmId={gtmId} />
     <script is:inline>
       document.documentElement.classList.add('js')
