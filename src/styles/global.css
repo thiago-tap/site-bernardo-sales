@@ -79,11 +79,26 @@ a {
 }
 
 .nav__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
   font-family: var(--fonte-titulo);
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
+}
+
+.nav__icone {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.35rem;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.nav__nome {
+  line-height: 1.1;
 }
 
 .nav__links {
@@ -164,6 +179,13 @@ a {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
+}
+
+.hero__logo {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  filter: drop-shadow(0 8px 24px color-mix(in srgb, #000 35%, transparent));
 }
 
 .hero__especialidade {
@@ -572,10 +594,20 @@ a {
 }
 
 .rodape__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--fonte-titulo);
   font-size: 1.25rem;
   color: var(--cor-texto);
   font-weight: 600;
+}
+
+.rodape__icone {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.3rem;
+  object-fit: cover;
 }
 
 .rodape a {

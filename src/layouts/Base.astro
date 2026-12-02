@@ -41,7 +41,10 @@ const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
     <title>{tituloCompleto}</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta property="og:image" content="/marca/icone-270.png" />
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>

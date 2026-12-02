@@ -32,13 +32,7 @@ const sobreTexto =
   dados.sobre?.apresentacao?.trim() ||
   dados.sobre?.resumo?.trim() ||
   'Atendimento personalizado com clareza de documentos e prazos.'
-const retrato = urlRetratoSobre(dados)
-const monograma = marca
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map((p) => p[0]?.toUpperCase() || '')
-  .join('')
+const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
 ---
 
 <Base
@@ -51,7 +45,17 @@ const monograma = marca
   <section class="hero" data-hero>
     <div class="envoltorio hero__conteudo">
       <p class="hero__especialidade">{especialidade}</p>
-      <h1 class="hero__marca">{marca}</h1>
+      <h1 class="hero__marca">
+        <img
+          class="hero__logo"
+          src="/marca/logo.png"
+          width="350"
+          height="100"
+          alt={marca}
+          decoding="async"
+          fetchpriority="high"
+        />
+      </h1>
       <p class="hero__frase">{frase}</p>
       <div class="hero__acoes">
         {
@@ -136,15 +140,15 @@ const monograma = marca
 
   <section class="secao" id="sobre">
     <div class="envoltorio sobre-grade">
-      {
-        retrato ? (
-          <img class="sobre-retrato revelar" src={retrato} alt={`Retrato de ${marca}`} />
-        ) : (
-          <div class="sobre-retrato sobre-retrato--vazio revelar" aria-hidden="true">
-            {monograma || 'BS'}
-          </div>
-        )
-      }
+      <img
+        class="sobre-retrato revelar"
+        src={retrato}
+        alt={`Retrato de ${marca}`}
+        width="720"
+        height="1280"
+        loading="lazy"
+        decoding="async"
+      />
       <div class="sobre-texto revelar">
         <header class="secao__cabeca" style="margin-bottom:0.5rem">
           <p class="secao__olho">Sobre</p>

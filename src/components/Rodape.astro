@@ -11,7 +11,17 @@ const { marca, telefone, whatsapp, email } = Astro.props
 
 <footer class="rodape">
   <div class="envoltorio rodape__interno">
-    <p class="rodape__marca">{marca}</p>
+    <p class="rodape__marca">
+      <img
+        class="rodape__icone"
+        src="/marca/icone-192.png"
+        width="36"
+        height="36"
+        alt=""
+        decoding="async"
+      />
+      <span>{marca}</span>
+    </p>
     <p>Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
     <p>
       {

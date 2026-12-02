@@ -9,7 +9,17 @@ const { marca, whatsapp } = Astro.props
 
 <header class="nav">
   <div class="envoltorio nav__interno">
-    <a class="nav__marca" href="/">{marca}</a>
+    <a class="nav__marca" href="/" aria-label={marca}>
+      <img
+        class="nav__icone"
+        src="/marca/icone-192.png"
+        width="40"
+        height="40"
+        alt=""
+        decoding="async"
+      />
+      <span class="nav__nome">{marca}</span>
+    </a>
     <nav aria-label="Principal">
       <ul class="nav__links">
         <li><a href="/#areas">Áreas</a></li>
