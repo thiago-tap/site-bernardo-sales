@@ -4,6 +4,7 @@ interface Window {
   dataLayer?: unknown[]
   gtag?: (...args: unknown[]) => void
   __tagsGoogleCarregadas?: boolean
+  __tagsGooglePendentes?: boolean
   __carregarTagsGoogle?: (forcar?: boolean) => void
 }
 

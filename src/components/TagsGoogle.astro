@@ -38,34 +38,62 @@ const gtmJson = JSON.stringify(gtmId)
         data-cfasync="false"
         set:html={`
         (function(gaId,gtmId,chave){
-          function instalado(){ return !!window.__tagsGoogleCarregadas; }
+          var tentativas=0;
+          var MAX=3;
+          function ocupado(){ return !!window.__tagsGoogleCarregadas || !!window.__tagsGooglePendentes; }
           function lerAceite(){
             try{return localStorage.getItem(chave)==='aceito';}catch(e){return false;}
           }
+          function carregarScript(src,ok,erro){
+            var s=document.createElement('script');
+            s.async=true;s.src=src;
+            s.setAttribute('data-cfasync','false');
+            s.onload=ok;
+            s.onerror=erro;
+            document.head.appendChild(s);
+            return s;
+          }
+          function falhou(){
+            window.__tagsGooglePendentes=false;
+            window.__tagsGoogleCarregadas=false;
+            tentativas+=1;
+            if(tentativas<MAX && lerAceite()){
+              setTimeout(function(){instalar(false);},800*tentativas);
+            } else if(tentativas>=MAX){
+              console.warn('[analytics] falha ao carregar tags Google após',MAX,'tentativas');
+            }
+          }
           function instalar(forcar){
-            if(instalado()) return;
+            if(ocupado()) return;
             if(!forcar && !lerAceite()) return;
+            window.__tagsGooglePendentes=true;
             if(gtmId){
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
                 var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
                 j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
                 j.setAttribute('data-cfasync','false');
-                j.onerror=function(){window.__tagsGoogleCarregadas=false;};
+                j.onload=function(){
+                  if(!lerAceite()){ location.reload(); return; }
+                  window.__tagsGooglePendentes=false;
+                  window.__tagsGoogleCarregadas=true;
+                };
+                j.onerror=falhou;
                 f.parentNode.insertBefore(j,f);
               })(window,document,'script','dataLayer',gtmId);
-              window.__tagsGoogleCarregadas=true;
+              return;
             }
             if(gaId){
-              var s=document.createElement('script');
-              s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+gaId;
-              s.setAttribute('data-cfasync','false');
-              s.onload=function(){
-                window.__tagsGoogleCarregadas=true;
-                gtag('js',new Date());
-                gtag('config',gaId);
-              };
-              s.onerror=function(){window.__tagsGoogleCarregadas=false;};
-              document.head.appendChild(s);
+              carregarScript(
+                'https://www.googletagmanager.com/gtag/js?id='+gaId,
+                function(){
+                  if(!lerAceite()){ location.reload(); return; }
+                  window.__tagsGooglePendentes=false;
+                  window.__tagsGoogleCarregadas=true;
+                  gtag('js',new Date());
+                  gtag('config',gaId);
+                },
+                falhou
+              );
             }
           }
           window.__carregarTagsGoogle=instalar;
@@ -77,7 +105,7 @@ const gtmJson = JSON.stringify(gtmId)
               instalar(false);
             } else {
               gtag('consent','update',{analytics_storage:'denied'});
-              if(instalado()) location.reload();
+              if(ocupado()) location.reload();
             }
           }
           function agendar(){

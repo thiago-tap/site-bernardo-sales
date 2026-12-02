@@ -63,37 +63,45 @@ const ativo = Boolean(gaId || gtmId)
           }
         }
 
+        function gravar(valor: 'aceito' | 'recusado' | null): boolean {
+          try {
+            if (valor) localStorage.setItem(CHAVE, valor)
+            else localStorage.removeItem(CHAVE)
+            return lerSalvo() === valor
+          } catch {
+            return false
+          }
+        }
+
+        function tagsAtivas() {
+          return Boolean(window.__tagsGoogleCarregadas || window.__tagsGooglePendentes)
+        }
+
         function conceder() {
           window.gtag!('consent', 'update', { analytics_storage: 'granted' })
-          // forçar=true: carrega mesmo se localStorage falhar no write.
           window.__carregarTagsGoogle?.(true)
         }
 
-        function negar({ recarregarSeTags }: { recarregarSeTags: boolean }) {
+        function negar({ recarregarSeTags, persistido }: { recarregarSeTags: boolean; persistido: boolean }) {
           window.gtag!('consent', 'update', { analytics_storage: 'denied' })
-          if (recarregarSeTags && window.__tagsGoogleCarregadas) {
+          // Só recarrega se a recusa ficou gravada — senão o reload reabre com `aceito` velho.
+          if (recarregarSeTags && persistido && tagsAtivas()) {
             location.reload()
           }
         }
 
         function aplicar(valor: 'aceito' | 'recusado' | null, { persistir }: { persistir: boolean }) {
-          if (persistir) {
-            try {
-              if (valor) localStorage.setItem(CHAVE, valor)
-              else localStorage.removeItem(CHAVE)
-            } catch {
-              /* ignore */
-            }
-          }
+          let persistido = !persistir
+          if (persistir) persistido = gravar(valor)
           if (valor === 'aceito') {
             aviso.hidden = true
-            conceder()
+            if (persistido || !persistir) conceder()
           } else if (valor === 'recusado') {
             aviso.hidden = true
-            negar({ recarregarSeTags: persistir })
+            negar({ recarregarSeTags: persistir, persistido })
           } else {
             aviso.hidden = false
-            negar({ recarregarSeTags: persistir })
+            negar({ recarregarSeTags: persistir, persistido })
           }
         }
 
@@ -120,7 +128,6 @@ const ativo = Boolean(gaId || gtmId)
         })
 
         window.addEventListener('storage', (ev) => {
-          // key null = localStorage.clear() em outra aba
           if (ev.key !== null && ev.key !== CHAVE) return
           aplicarDoStorageAtual()
         })
