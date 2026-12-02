@@ -5,9 +5,11 @@ import '@fontsource/eb-garamond/700.css'
 import '@fontsource/source-sans-3/400.css'
 import '@fontsource/source-sans-3/600.css'
 import '../styles/global.css'
+import Consentimento from '../components/Consentimento.astro'
+import Flutuantes from '../components/Flutuantes.astro'
 import Nav from '../components/Nav.astro'
 import Rodape from '../components/Rodape.astro'
-import Flutuantes from '../components/Flutuantes.astro'
+import TagsGoogle from '../components/TagsGoogle.astro'
 import type { Vitrine } from '../lib/vitrine'
 import { marcaDoSite } from '../lib/vitrine'
 
@@ -25,6 +27,17 @@ const desc = descricao || dados.identidade?.descricao || titulo
 const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
 const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
 const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
+const fraseRodape =
+  dados.inicio?.frase?.trim() ||
+  dados.identidade?.frase?.trim() ||
+  dados.identidade?.lema?.trim() ||
+  ''
+const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
+const instagramUrl =
+  dados.contato?.instagram?.url?.trim() ||
+  (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const gaId = dados.analytics?.gaId?.trim() || ''
+const gtmId = dados.analytics?.gtmId?.trim() || ''
 ---
 
 <!doctype html>
@@ -45,11 +58,13 @@ const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:image" content="/marca/icone-270.png" />
+    <TagsGoogle onde="head" gaId={gaId} gtmId={gtmId} />
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>
   </head>
   <body>
+    <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
     <div class="pagina">
       <Nav marca={marca} whatsapp={whatsapp} />
       <main>
@@ -57,12 +72,16 @@ const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
       </main>
       <Rodape
         marca={marca}
+        frase={fraseRodape}
         telefone={dados.contato?.whatsapp?.exibicao}
         whatsapp={whatsapp}
         email={dados.contato?.email}
+        instagramUrl={instagramUrl || undefined}
+        instagramUsuario={instagramUsuario || undefined}
       />
     </div>
     <Flutuantes whatsapp={whatsapp} />
+    <Consentimento gaId={gaId} gtmId={gtmId} />
     <script>
       const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const alvos = document.querySelectorAll('.revelar')

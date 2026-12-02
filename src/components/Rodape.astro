@@ -1,24 +1,28 @@
 ---
 type Props = {
   marca: string
+  frase?: string
   telefone?: string
   whatsapp: string | null
   email?: string
+  instagramUrl?: string
+  instagramUsuario?: string
 }
 
-const { marca, telefone, whatsapp, email } = Astro.props
+const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario } = Astro.props
+const ano = new Date().getFullYear()
 
 const areas = [
-  { nome: 'Direito de Família', rota: '/familia/' },
-  { nome: 'Inventário e Sucessões', rota: '/inventario-e-sucessoes/' },
-  { nome: 'Direito Imobiliário', rota: '/imoveis/' },
-  { nome: 'Nacionalidade e Vistos', rota: '/nacionalidade-e-vistos/' },
+  { nome: 'Família', rota: '/familia/' },
+  { nome: 'Inventário', rota: '/inventario-e-sucessoes/' },
+  { nome: 'Imóveis', rota: '/imoveis/' },
+  { nome: 'Nacionalidade e vistos', rota: '/nacionalidade-e-vistos/' },
 ]
 ---
 
 <footer class="rodape">
-  <div class="envoltorio rodape__interno">
-    <div class="rodape__col">
+  <div class="envoltorio rodape__grade">
+    <div class="rodape__marca-bloco">
       <p class="rodape__marca">
         <img
           class="rodape__icone"
@@ -30,51 +34,61 @@ const areas = [
         />
         <span>{marca}</span>
       </p>
-      <p>Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
+      {
+        frase ? <p class="rodape__frase">{frase}</p> : (
+          <p class="rodape__frase">Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
+        )
+      }
     </div>
 
-    <div class="rodape__col">
-      <h3>Áreas</h3>
+    <nav class="rodape__nav" aria-label="Rodapé">
       <ul>
         {areas.map((a) => (
           <li>
             <a href={a.rota}>{a.nome}</a>
           </li>
         ))}
-      </ul>
-    </div>
-
-    <div class="rodape__col">
-      <h3>Contato</h3>
-      <ul>
-        {
-          telefone && whatsapp ? (
-            <li>
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                WhatsApp {telefone}
-              </a>
-            </li>
-          ) : null
-        }
-        {email ? (
-          <li>
-            <a href={`mailto:${email}`}>{email}</a>
-          </li>
-        ) : null}
         <li>
-          <a href="/#contato">Formulário</a>
+          <a href="/#sobre">Sobre</a>
+        </li>
+        <li>
+          <a href="/#contato">Contato</a>
         </li>
         <li>
           <a href="/privacidade/">Privacidade</a>
         </li>
       </ul>
-    </div>
+    </nav>
 
-    <p class="rodape__credito">
-      Site por{' '}
-      <a href="https://estudiosites.com.br" target="_blank" rel="noopener noreferrer"
-        >Estúdio Sites</a
-      >
-    </p>
+    <div class="rodape__contatos">
+      {
+        telefone && whatsapp ? (
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            WhatsApp {telefone}
+          </a>
+        ) : null
+      }
+      {
+        instagramUrl ? (
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+            @{instagramUsuario || 'Instagram'}
+          </a>
+        ) : null
+      }
+      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+    </div>
+  </div>
+
+  <div class="rodape__base">
+    <div class="envoltorio">
+      <p class="rodape__copy">© {ano} {marca}</p>
+      <p class="rodape__credito">
+        Desenvolvido por:{' '}
+        <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer"
+          >Thiago Albuquerque</a
+        >
+        {' · '}Estúdio Sites
+      </p>
+    </div>
   </div>
 </footer>

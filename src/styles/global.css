@@ -988,21 +988,21 @@ a {
 /* ——— Rodapé ——— */
 .rodape {
   margin-top: auto;
-  padding: 2.75rem 0 2.35rem;
   background: var(--marrom);
   color: color-mix(in srgb, var(--creme) 72%, transparent);
   font-size: 0.9rem;
   border-top: 1px solid color-mix(in srgb, var(--ouro) 40%, transparent);
 }
 
-.rodape__interno {
+.rodape__grade {
   display: grid;
   gap: 2rem;
+  padding: 2.75rem 0 2rem;
 }
 
 @media (width >= 48rem) {
-  .rodape__interno {
-    grid-template-columns: 1.2fr 1fr 1fr;
+  .rodape__grade {
+    grid-template-columns: 1.3fr 1fr 1fr;
     gap: 2.5rem;
     align-items: start;
   }
@@ -1025,15 +1025,15 @@ a {
   object-fit: cover;
 }
 
-.rodape__col h3 {
-  margin: 0 0 0.85rem;
-  font-family: var(--fonte-titulo);
-  font-size: 1.15rem;
-  color: var(--creme);
-  font-weight: 600;
+.rodape__frase {
+  margin: 0;
+  max-width: 28rem;
+  line-height: 1.5;
+  font-size: 0.92rem;
 }
 
-.rodape__col ul {
+.rodape__nav ul,
+.rodape__contatos {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1041,26 +1041,109 @@ a {
   gap: 0.45rem;
 }
 
-.rodape__col a {
+.rodape__contatos {
+  justify-items: start;
+}
+
+@media (width >= 48rem) {
+  .rodape__contatos {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+.rodape__nav a,
+.rodape__contatos a {
   text-decoration: none;
   color: color-mix(in srgb, var(--creme) 78%, transparent);
 }
 
-.rodape__col a:hover {
+.rodape__nav a:hover,
+.rodape__contatos a:hover {
   color: var(--ouro);
 }
 
-.rodape__credito {
-  margin: 1.5rem 0 0;
-  padding-top: 1.25rem;
+.rodape__base {
   border-top: 1px solid var(--linha-clara);
-  font-size: 0.82rem;
-  grid-column: 1 / -1;
+  padding: 1.25rem 0 1.6rem;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.rodape__copy {
+  margin: 0 0 0.45rem;
+  color: color-mix(in srgb, var(--creme) 65%, transparent);
+}
+
+.rodape__credito {
+  margin: 0;
 }
 
 .rodape__credito a {
   color: var(--ouro);
   text-underline-offset: 0.18em;
+}
+
+.btn--linha-claro {
+  background: transparent;
+  color: var(--creme);
+  border: 1px solid color-mix(in srgb, var(--creme) 45%, transparent);
+}
+
+.btn--linha-claro:hover {
+  background: color-mix(in srgb, var(--creme) 10%, transparent);
+  filter: none;
+}
+
+.consentimento {
+  position: fixed;
+  z-index: 60;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: 26rem;
+  padding: 1.25rem 1.35rem;
+  background: var(--marrom);
+  border: 1px solid color-mix(in srgb, var(--ouro) 40%, transparent);
+  color: var(--creme);
+  box-shadow: 0 12px 36px color-mix(in srgb, #000 35%, transparent);
+}
+
+@media (width >= 48rem) {
+  .consentimento {
+    left: 2rem;
+    right: auto;
+    bottom: 2rem;
+  }
+}
+
+.consentimento__rotulo {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+
+.consentimento__texto {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--creme) 82%, transparent);
+}
+
+.consentimento__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.consentimento__acoes .btn {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.75rem;
+  width: 100%;
 }
 
 /* ——— WhatsApp flutuante ——— */

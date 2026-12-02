@@ -1,0 +1,95 @@
+---
+/**
+ * Aviso LGPD de cookies — só aparece se houver GA/GTM na vitrine.
+ */
+type Props = {
+  gaId?: string
+  gtmId?: string
+}
+
+const { gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
+const gaId = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
+const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
+const ativo = Boolean(gaId || gtmId)
+---
+
+{
+  ativo ? (
+    <div
+      class="consentimento"
+      role="dialog"
+      aria-labelledby="consentimento-titulo"
+      aria-describedby="consentimento-texto"
+      data-consentimento
+      hidden
+    >
+      <p id="consentimento-titulo" class="consentimento__rotulo">Privacidade</p>
+      <p id="consentimento-texto" class="consentimento__texto">
+        Usamos cookies de análise do Google para entender como o site é visitado. Eles só são ativados se você
+        aceitar.
+      </p>
+      <div class="consentimento__acoes">
+        <button type="button" class="btn" data-consentir="aceito">
+          Aceitar
+        </button>
+        <button type="button" class="btn btn--linha-claro" data-consentir="recusado">
+          Recusar
+        </button>
+      </div>
+    </div>
+  ) : null
+}
+
+{
+  ativo ? (
+    <script>
+      const CHAVE = 'bernardo-consentimento-analytics'
+      const aviso = document.querySelector<HTMLElement>('[data-consentimento]')
+      if (aviso) {
+        window.dataLayer = window.dataLayer ?? []
+        window.gtag =
+          window.gtag ??
+          function gtag() {
+            window.dataLayer!.push(arguments)
+          }
+
+        function conceder() {
+          window.gtag!('consent', 'update', { analytics_storage: 'granted' })
+        }
+
+        function decidir(valor: 'aceito' | 'recusado') {
+          try {
+            localStorage.setItem(CHAVE, valor)
+          } catch {
+            /* ignore */
+          }
+          aviso.hidden = true
+          if (valor === 'aceito') conceder()
+          else window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+        }
+
+        aviso.querySelectorAll<HTMLButtonElement>('[data-consentir]').forEach((botao) => {
+          botao.addEventListener('click', () => {
+            const valor = botao.dataset.consentir
+            if (valor === 'aceito' || valor === 'recusado') decidir(valor)
+          })
+        })
+
+        let salvo: string | null = null
+        try {
+          salvo = localStorage.getItem(CHAVE)
+        } catch {
+          salvo = null
+        }
+        if (salvo === 'aceito') {
+          conceder()
+          aviso.hidden = true
+        } else if (salvo === 'recusado') {
+          aviso.hidden = true
+        } else {
+          aviso.hidden = false
+        }
+      }
+    </script>
+  ) : null
+}
