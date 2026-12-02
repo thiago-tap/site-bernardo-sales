@@ -1171,15 +1171,29 @@ picture.sobre-retrato img {
   width: 100%;
 }
 
-/* ——— WhatsApp flutuante ——— */
-.flutuante-wa {
+/* ——— Flutuantes (WhatsApp + voltar ao topo) ——— */
+.flutuante-wa,
+.flutuante-topo {
   position: fixed;
-  right: 1rem;
   bottom: 1rem;
   z-index: 40;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--creme);
+  background: var(--marrom);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease,
+    filter 0.2s ease;
+  box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+}
+
+.flutuante-wa {
+  right: 1rem;
   gap: 0.55rem;
   width: 3rem;
   height: 3rem;
@@ -1189,27 +1203,33 @@ picture.sobre-retrato img {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--creme);
-  background: var(--marrom-medio);
-  border-radius: 0;
-  transition:
-    opacity 0.35s ease,
-    translate 0.35s ease,
-    filter 0.2s ease;
-  box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+}
+
+.flutuante-topo {
+  left: 1rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
 }
 
 .flutuante-wa__texto {
   display: none;
 }
 
-.flutuante-wa:hover {
-  filter: brightness(1.05);
+.flutuante-wa:hover,
+.flutuante-topo:hover {
+  filter: brightness(1.08);
 }
 
 .flutuante-wa__icone {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex-shrink: 0;
+}
+
+.flutuante-topo__icone {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 @media (width >= 48rem) {
@@ -1219,7 +1239,12 @@ picture.sobre-retrato img {
     width: auto;
     height: auto;
     min-height: 2.75rem;
-    padding: 0.65rem 1.1rem;
+    padding: 0.65rem 1.15rem;
+  }
+
+  .flutuante-topo {
+    left: 2rem;
+    bottom: 2rem;
   }
 
   .flutuante-wa__texto {
@@ -1227,7 +1252,8 @@ picture.sobre-retrato img {
   }
 }
 
-html.js .flutuante-wa:not([data-visivel]) {
+html.js .flutuante-wa:not([data-visivel]),
+html.js .flutuante-topo:not([data-visivel]) {
   opacity: 0;
   translate: 0 0.6rem;
   pointer-events: none;
@@ -1272,6 +1298,7 @@ html.js .revelar.revelar--visivel {
   .revelar,
   .btn,
   .flutuante-wa,
+  .flutuante-topo,
   .card-area,
   .link-texto span,
   .nav__painel {
