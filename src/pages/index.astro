@@ -84,16 +84,15 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
           Resumos objetivos na home — cada área tem uma página com o detalhe do atendimento.
         </p>
       </header>
-      <div class="lista-areas">
+      <div class="grade-areas">
         {
-          areas.map((area, i) => (
-            <a class="link-area revelar" href={area.rota}>
-              <span class="link-area__num">{String(i + 1).padStart(2, '0')}</span>
-              <span class="link-area__corpo">
-                <h3 class="link-area__nome">{area.nome}</h3>
-                <p class="link-area__resumo">{area.resumo}</p>
+          areas.map((area) => (
+            <a class="card-area revelar" href={area.rota}>
+              <h3 class="card-area__nome">{area.nome}</h3>
+              <p class="card-area__resumo">{area.resumo}</p>
+              <span class="card-area__link">
+                Conhecer esta área <span aria-hidden="true">→</span>
               </span>
-              <span class="link-area__seta" aria-hidden="true">→</span>
             </a>
           ))
         }

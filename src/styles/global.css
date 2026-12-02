@@ -9,7 +9,7 @@
   --texto-suave: #5c4b3c;
   --linha: color-mix(in srgb, var(--marrom) 12%, transparent);
   --linha-clara: color-mix(in srgb, var(--creme) 18%, transparent);
-  --fonte-titulo: 'Cormorant Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
+  --fonte-titulo: 'EB Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
   --fonte-texto: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   --largura: 70rem;
   --pad: clamp(1.25rem, 4vw, 2.5rem);
@@ -509,70 +509,62 @@ a {
 }
 
 /* ——— Áreas (editorial, sem card) ——— */
-.lista-areas {
+.grade-areas {
   display: grid;
-  gap: 0;
-  border-top: 1px solid var(--linha);
+  gap: 1rem;
 }
 
-.link-area {
+@media (width >= 40rem) {
+  .grade-areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+
+.card-area {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 1rem 1.35rem;
-  align-items: baseline;
-  padding: 1.45rem 0;
-  border-bottom: 1px solid var(--linha);
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.45rem 1.4rem 1.5rem;
   text-decoration: none;
-  transition: color 0.2s ease;
+  background: color-mix(in srgb, #fff 42%, var(--papel));
+  border: 1px solid var(--linha);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    translate 0.2s ease;
 }
 
-.link-area__num {
-  font-family: var(--fonte-titulo);
-  font-size: 1.15rem;
-  color: var(--ouro-texto);
-  letter-spacing: 0.04em;
+.card-area:hover {
+  border-color: color-mix(in srgb, var(--marrom-medio) 40%, var(--linha));
+  background: #fffaf3;
+  translate: 0 -1px;
 }
 
-.link-area__corpo {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.link-area__nome {
+.card-area__nome {
   margin: 0;
   font-family: var(--fonte-titulo);
-  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 
-.link-area__resumo {
+.card-area__resumo {
   margin: 0;
   color: var(--texto-suave);
   font-size: 0.98rem;
-  max-width: 36rem;
 }
 
-.link-area__seta {
-  font-size: 1.1rem;
+.card-area__link {
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--marrom-medio);
-  transition: translate 0.25s ease;
-  align-self: center;
 }
 
-.link-area:hover .link-area__seta {
-  translate: 0.35rem 0;
-  color: var(--ouro);
-}
-
-@media (width < 40rem) {
-  .link-area {
-    grid-template-columns: auto 1fr;
-  }
-
-  .link-area__seta {
-    grid-column: 2;
-  }
+.card-area:hover .card-area__link {
+  color: var(--ouro-texto);
 }
 
 /* ——— Passos ——— */
@@ -1076,7 +1068,7 @@ html.js .revelar.revelar--visivel {
   .revelar,
   .btn,
   .flutuante-wa,
-  .link-area__seta,
+  .card-area,
   .link-texto span,
   .nav__painel {
     animation: none !important;
