@@ -7,88 +7,103 @@ type Props = {
 const { marca, whatsapp } = Astro.props
 ---
 
-<header class="nav" data-nav>
-  <div class="envoltorio nav__interno">
-    <a class="nav__marca" href="/" aria-label={marca}>
-      <img
-        class="nav__icone"
-        src="/marca/icone-192.png"
-        width="40"
-        height="40"
-        alt=""
-        decoding="async"
-      />
-      <span class="nav__nome">{marca}</span>
-    </a>
+<div class="nav-shell" data-nav>
+  <header class="nav">
+    <div class="envoltorio nav__interno">
+      <a class="nav__marca" href="/" aria-label={marca}>
+        <img
+          class="nav__icone"
+          src="/marca/icone-192.png"
+          width="40"
+          height="40"
+          alt=""
+          decoding="async"
+        />
+        <span class="nav__nome">{marca}</span>
+      </a>
 
-    <button
-      class="nav__toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="nav-painel"
-      data-nav-toggle
-    >
-      <span class="sr-only">Abrir menu</span>
-      <span class="nav__toggle-barra" aria-hidden="true"></span>
-    </button>
-
-    <div class="nav__painel" id="nav-painel" data-nav-painel>
-      <nav aria-label="Principal">
+      <nav class="nav__desktop" aria-label="Principal">
         <ul class="nav__links">
-          <li><a href="/#areas" data-nav-link>Áreas</a></li>
-          <li><a href="/#sobre" data-nav-link>Sobre</a></li>
-          <li><a href="/#depoimentos" data-nav-link>Depoimentos</a></li>
-          <li><a href="/#faq" data-nav-link>FAQ</a></li>
-          <li><a href="/#contato" data-nav-link>Contato</a></li>
+          <li><a href="/#areas">Áreas</a></li>
+          <li><a href="/#sobre">Sobre</a></li>
+          <li><a href="/#depoimentos">Depoimentos</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/#contato">Contato</a></li>
         </ul>
       </nav>
+
       {
         whatsapp && (
-          <a
-            class="nav__cta nav__cta--mobile"
-            href={whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-nav-link
-          >
+          <a class="nav__cta" href={whatsapp} target="_blank" rel="noopener noreferrer">
             WhatsApp
           </a>
         )
       }
-    </div>
 
+      <button
+        class="nav__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-painel"
+        data-nav-toggle
+      >
+        <span class="sr-only">Abrir menu</span>
+        <span class="nav__toggle-barra" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav__painel" id="nav-painel" data-nav-painel hidden>
+    <nav aria-label="Menu mobile">
+      <ul class="nav__links nav__links--mobile">
+        <li><a href="/#areas" data-nav-link>Áreas</a></li>
+        <li><a href="/#sobre" data-nav-link>Sobre</a></li>
+        <li><a href="/#depoimentos" data-nav-link>Depoimentos</a></li>
+        <li><a href="/#faq" data-nav-link>FAQ</a></li>
+        <li><a href="/#contato" data-nav-link>Contato</a></li>
+      </ul>
+    </nav>
     {
       whatsapp && (
-        <a class="nav__cta" href={whatsapp} target="_blank" rel="noopener noreferrer">
+        <a
+          class="nav__cta nav__cta--mobile"
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-nav-link
+        >
           WhatsApp
         </a>
       )
     }
   </div>
-</header>
+</div>
 
 <script>
-  const nav = document.querySelector<HTMLElement>('[data-nav]')
+  const shell = document.querySelector<HTMLElement>('[data-nav]')
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')
-  if (nav && toggle) {
+  const painel = document.querySelector<HTMLElement>('[data-nav-painel]')
+  if (shell && toggle && painel) {
     const rotulo = toggle.querySelector('.sr-only')
     const fechar = () => {
-      nav.removeAttribute('data-aberto')
+      shell.removeAttribute('data-aberto')
+      painel.hidden = true
       toggle.setAttribute('aria-expanded', 'false')
       if (rotulo) rotulo.textContent = 'Abrir menu'
       document.body.style.overflow = ''
     }
     const abrir = () => {
-      nav.setAttribute('data-aberto', '')
+      shell.setAttribute('data-aberto', '')
+      painel.hidden = false
       toggle.setAttribute('aria-expanded', 'true')
       if (rotulo) rotulo.textContent = 'Fechar menu'
       document.body.style.overflow = 'hidden'
     }
     toggle.addEventListener('click', () => {
-      if (nav.hasAttribute('data-aberto')) fechar()
+      if (shell.hasAttribute('data-aberto')) fechar()
       else abrir()
     })
-    nav.querySelectorAll('[data-nav-link]').forEach((el) => {
+    painel.querySelectorAll('[data-nav-link]').forEach((el) => {
       el.addEventListener('click', () => fechar())
     })
     window.addEventListener('keydown', (e) => {

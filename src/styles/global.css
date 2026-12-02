@@ -4,8 +4,9 @@
   --marrom: #2c2118;
   --marrom-medio: #6e4b2e;
   --ouro: #c4a574;
+  --ouro-texto: #8a6a3d;
   --creme: #f7f1e8;
-  --texto-suave: #6b5a4a;
+  --texto-suave: #5c4b3c;
   --linha: color-mix(in srgb, var(--marrom) 12%, transparent);
   --linha-clara: color-mix(in srgb, var(--creme) 18%, transparent);
   --fonte-titulo: 'Cormorant Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
@@ -80,12 +81,14 @@ a {
 }
 
 /* ——— Nav ——— */
-.nav {
+.nav-shell {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--papel) 92%, transparent);
-  backdrop-filter: blur(12px);
+}
+
+.nav {
+  background: color-mix(in srgb, var(--papel) 96%, transparent);
   border-bottom: 1px solid var(--linha);
 }
 
@@ -106,7 +109,8 @@ a {
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
-  z-index: 2;
+  position: relative;
+  z-index: 60;
 }
 
 .nav__icone {
@@ -120,6 +124,10 @@ a {
   line-height: 1.1;
 }
 
+.nav__desktop {
+  display: none;
+}
+
 .nav__toggle {
   display: inline-flex;
   align-items: center;
@@ -130,7 +138,8 @@ a {
   background: transparent;
   color: var(--marrom);
   cursor: pointer;
-  z-index: 2;
+  position: relative;
+  z-index: 60;
 }
 
 .nav__toggle-barra {
@@ -157,10 +166,6 @@ a {
 
 .nav__toggle-barra::after {
   top: 5px;
-}
-
-.nav__painel {
-  display: none;
 }
 
 .nav__links {
@@ -199,69 +204,76 @@ a {
   background: var(--marrom-medio);
 }
 
+.nav__painel {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: 5.5rem var(--pad) 3rem;
+  background: var(--marrom);
+  color: var(--creme);
+}
+
+.nav__painel[hidden] {
+  display: none;
+}
+
+.nav__links--mobile {
+  flex-direction: column;
+  gap: 1.35rem;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.6rem, 7vw, 2rem);
+}
+
+.nav__links--mobile a {
+  color: var(--creme);
+}
+
+.nav__links--mobile a:hover {
+  color: var(--ouro);
+}
+
+.nav__cta--mobile {
+  display: inline-flex;
+  width: fit-content;
+  background: var(--ouro);
+  color: var(--marrom);
+}
+
+.nav-shell[data-aberto] .nav {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.nav-shell[data-aberto] .nav__marca,
+.nav-shell[data-aberto] .nav__toggle {
+  color: var(--creme);
+}
+
+.nav-shell[data-aberto] .nav__toggle {
+  border-color: var(--linha-clara);
+}
+
+.nav-shell[data-aberto] .nav__nome {
+  color: var(--creme);
+}
+
 @media (width >= 52rem) {
-  .nav__toggle {
-    display: none;
+  .nav__toggle,
+  .nav__painel {
+    display: none !important;
   }
 
-  .nav__painel {
-    display: contents;
+  .nav__desktop {
+    display: block;
+    margin-left: auto;
   }
 
   .nav__cta {
     display: inline-flex;
-  }
-}
-
-@media (width < 52rem) {
-  .nav__painel {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2rem;
-    padding: 5rem var(--pad) 3rem;
-    background: var(--marrom);
-    color: var(--creme);
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.35s ease,
-      visibility 0.35s ease;
-  }
-
-  .nav[data-aberto] .nav__painel {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .nav[data-aberto] .nav__toggle {
-    color: var(--creme);
-    border-color: var(--linha-clara);
-  }
-
-  .nav__links {
-    flex-direction: column;
-    gap: 1.35rem;
-    font-family: var(--fonte-titulo);
-    font-size: 1.75rem;
-  }
-
-  .nav__links a {
-    color: var(--creme);
-  }
-
-  .nav__links a:hover {
-    color: var(--ouro);
-  }
-
-  .nav__cta--mobile {
-    display: inline-flex;
-    width: fit-content;
-    background: var(--ouro);
-    color: var(--marrom);
   }
 }
 
@@ -284,7 +296,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 68% 18%;
+  object-position: 78% 12%;
   z-index: -2;
 }
 
@@ -344,17 +356,28 @@ a {
 
 @media (width < 40rem) {
   .hero__fundo {
-    object-position: 72% 12%;
+    object-position: 70% 8%;
   }
 
   .hero__overlay {
     background:
       linear-gradient(
         180deg,
-        color-mix(in srgb, var(--marrom) 55%, transparent) 0%,
-        color-mix(in srgb, var(--marrom) 78%, transparent) 45%,
+        color-mix(in srgb, var(--marrom) 45%, transparent) 0%,
+        color-mix(in srgb, var(--marrom) 72%, transparent) 40%,
         color-mix(in srgb, var(--marrom) 94%, transparent) 100%
       );
+  }
+}
+
+@media (width >= 40rem) {
+  .hero {
+    align-content: center;
+    padding-block: clamp(6rem, 12vh, 8rem);
+  }
+
+  .hero__fundo {
+    object-position: 82% 18%;
   }
 }
 
@@ -433,7 +456,7 @@ a {
   font-size: 0.76rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ouro);
+  color: var(--ouro-texto);
 }
 
 .secao__titulo {
@@ -471,7 +494,7 @@ a {
 .link-area__num {
   font-family: var(--fonte-titulo);
   font-size: 1.15rem;
-  color: var(--ouro);
+  color: var(--ouro-texto);
   letter-spacing: 0.04em;
 }
 
@@ -543,7 +566,7 @@ a {
 .passo__num {
   font-family: var(--fonte-titulo);
   font-size: 1.5rem;
-  color: var(--ouro);
+  color: var(--ouro-texto);
 }
 
 .passo__titulo {
