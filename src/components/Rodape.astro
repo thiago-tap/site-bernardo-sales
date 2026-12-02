@@ -1,0 +1,40 @@
+---
+type Props = {
+  marca: string
+  telefone?: string
+  whatsapp: string | null
+  email?: string
+}
+
+const { marca, telefone, whatsapp, email } = Astro.props
+---
+
+<footer class="rodape">
+  <div class="envoltorio rodape__interno">
+    <p class="rodape__marca">{marca}</p>
+    <p>Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
+    <p>
+      {
+        telefone && whatsapp ? (
+          <>
+            WhatsApp:{' '}
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+              {telefone}
+            </a>
+          </>
+        ) : null
+      }
+      {telefone && email ? ' · ' : null}
+      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+    </p>
+    <p>
+      <a href="/privacidade/">Privacidade</a>
+    </p>
+    <p class="rodape__credito">
+      Site por{' '}
+      <a href="https://estudiosites.com.br" target="_blank" rel="noopener noreferrer"
+        >Estúdio Sites</a
+      >
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,64 @@
+---
+import '@fontsource/cormorant-garamond/500.css'
+import '@fontsource/cormorant-garamond/600.css'
+import '@fontsource/cormorant-garamond/700.css'
+import '@fontsource/source-sans-3/400.css'
+import '@fontsource/source-sans-3/600.css'
+import '../styles/global.css'
+import Nav from '../components/Nav.astro'
+import Rodape from '../components/Rodape.astro'
+import Flutuantes from '../components/Flutuantes.astro'
+import type { Vitrine } from '../lib/vitrine'
+import { marcaDoSite } from '../lib/vitrine'
+
+type Props = {
+  titulo: string
+  descricao?: string
+  dados: Vitrine
+  whatsapp: string | null
+  canonicalPath?: string
+}
+
+const { titulo, descricao, dados, whatsapp, canonicalPath = '/' } = Astro.props
+const marca = marcaDoSite(dados)
+const desc = descricao || dados.identidade?.descricao || titulo
+const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
+const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
+const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
+---
+
+<!doctype html>
+<html lang="pt-BR" class="js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#6E4B2E" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{tituloCompleto}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+  <body>
+    <div class="pagina">
+      <Nav marca={marca} whatsapp={whatsapp} />
+      <main>
+        <slot />
+      </main>
+      <Rodape
+        marca={marca}
+        telefone={dados.contato?.whatsapp?.exibicao}
+        whatsapp={whatsapp}
+        email={dados.contato?.email}
+      />
+    </div>
+    <Flutuantes whatsapp={whatsapp} />
+  </body>
+</html>

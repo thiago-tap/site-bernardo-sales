@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro'
+import FormularioContato from '../components/FormularioContato.astro'
+import {
+  areasParaHome,
+  buscarVitrine,
+  linkWhatsapp,
+  marcaDoSite,
+  urlRetratoSobre,
+} from '../lib/vitrine'
+
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const whatsapp = linkWhatsapp(dados)
+const areas = areasParaHome(dados)
+const especialidade =
+  dados.inicio?.especialidade?.trim() ||
+  dados.identidade?.especialidade?.trim() ||
+  'Advogado'
+const frase =
+  dados.inicio?.frase?.trim() ||
+  dados.identidade?.frase?.trim() ||
+  'Atendimento claro em cada etapa do seu caso.'
+const diferenciais = [...(dados.diferenciais || [])].sort((a, b) => a.ordem - b.ordem)
+const processo = [...(dados.comoFunciona || [])].sort((a, b) => a.ordem - b.ordem)
+const depoimentos = [...(dados.depoimentos || [])].sort(
+  (a, b) => (a.ordem ?? 0) - (b.ordem ?? 0),
+)
+const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
+const sobreTitulo = dados.sobre?.titulo?.trim() || 'Quem sou'
+const sobreTexto =
+  dados.sobre?.apresentacao?.trim() ||
+  dados.sobre?.resumo?.trim() ||
+  'Atendimento personalizado com clareza de documentos e prazos.'
+const retrato = urlRetratoSobre(dados)
+const monograma = marca
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((p) => p[0]?.toUpperCase() || '')
+  .join('')
+---
+
+<Base
+  titulo={dados.identidade?.tituloSeo?.trim() || marca}
+  descricao={dados.identidade?.descricao}
+  dados={dados}
+  whatsapp={whatsapp}
+  canonicalPath="/"
+>
+  <section class="hero" data-hero>
+    <div class="envoltorio hero__conteudo">
+      <p class="hero__especialidade">{especialidade}</p>
+      <h1 class="hero__marca">{marca}</h1>
+      <p class="hero__frase">{frase}</p>
+      <div class="hero__acoes">
+        {
+          whatsapp && (
+            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              Falar no WhatsApp
+            </a>
+          )
+        }
+        <a class="btn btn--fantasma" href="#areas">Ver áreas de atuação</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="areas">
+    <div class="envoltorio">
+      <header class="secao__cabeca revelar">
+        <p class="secao__olho">Áreas de atuação</p>
+        <h2 class="secao__titulo">Onde posso ajudar</h2>
+        <p class="secao__apoio">
+          Resumos objetivos na home — cada área tem uma página com mais detalhes do atendimento.
+        </p>
+      </header>
+      <div class="grade-areas">
+        {
+          areas.map((area) => (
+            <a class="card-area revelar" href={area.rota}>
+              <p class="card-area__selo">Área</p>
+              <h3 class="card-area__nome">{area.nome}</h3>
+              <p class="card-area__resumo">{area.resumo}</p>
+              <p class="card-area__link">Conhecer esta área →</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--superficie" id="como-atende">
+    <div class="envoltorio">
+      <header class="secao__cabeca revelar">
+        <p class="secao__olho">Como atende</p>
+        <h2 class="secao__titulo">Atendimento pensado para o seu caso</h2>
+        <p class="secao__apoio">
+          Clareza de etapas, carteira limitada e acompanhamento digital.
+        </p>
+      </header>
+      <div class={`grade-passos ${diferenciais.length === 3 ? 'grade-passos--3' : ''}`}>
+        {
+          diferenciais.map((item, i) => (
+            <article class="passo revelar">
+              <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="passo__titulo">{item.titulo}</h3>
+              <p class="passo__texto">{item.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+      {
+        processo.length > 0 && (
+          <>
+            <header class="secao__cabeca revelar" style="margin-top:3rem">
+              <p class="secao__olho">Processo</p>
+              <h3 class="secao__titulo" style="font-size:clamp(1.6rem,3vw,2rem)">
+                Do primeiro contato ao acompanhamento
+              </h3>
+            </header>
+            <div class="grade-passos grade-passos--3">
+              {processo.map((item, i) => (
+                <article class="passo revelar">
+                  <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="passo__titulo">{item.titulo}</h3>
+                  <p class="passo__texto">{item.texto}</p>
+                </article>
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="secao" id="sobre">
+    <div class="envoltorio sobre-grade">
+      {
+        retrato ? (
+          <img class="sobre-retrato revelar" src={retrato} alt={`Retrato de ${marca}`} />
+        ) : (
+          <div class="sobre-retrato sobre-retrato--vazio revelar" aria-hidden="true">
+            {monograma || 'BS'}
+          </div>
+        )
+      }
+      <div class="sobre-texto revelar">
+        <header class="secao__cabeca" style="margin-bottom:0.5rem">
+          <p class="secao__olho">Sobre</p>
+          <h2 class="secao__titulo">{sobreTitulo}</h2>
+        </header>
+        <p>{sobreTexto}</p>
+        {
+          whatsapp && (
+            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              Conversar sobre o seu caso
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    depoimentos.length > 0 && (
+      <section class="secao secao--superficie" id="depoimentos">
+        <div class="envoltorio">
+          <header class="secao__cabeca revelar">
+            <p class="secao__olho">Depoimentos</p>
+            <h2 class="secao__titulo">Quem foi atendido recomenda</h2>
+            <p class="secao__apoio">Relatos de clientes — editáveis no painel.</p>
+          </header>
+          <div class="grade-depo">
+            {depoimentos.map((dep) => (
+              <blockquote class="depoimento revelar">
+                <p class="depoimento__texto">“{dep.texto}”</p>
+                <p class="depoimento__meta">
+                  — {dep.casal}
+                  {dep.local ? ` · ${dep.local}` : ''}
+                </p>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    faq.length > 0 && (
+      <section class="secao" id="faq">
+        <div class="envoltorio">
+          <header class="secao__cabeca revelar">
+            <p class="secao__olho">FAQ</p>
+            <h2 class="secao__titulo">Perguntas frequentes</h2>
+          </header>
+          <div class="faq revelar">
+            {faq.map((item) => (
+              <details>
+                <summary>{item.pergunta}</summary>
+                <p>{item.resposta}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="secao secao--superficie" id="contato">
+    <div class="envoltorio contato-grade">
+      <header class="secao__cabeca revelar" style="margin-bottom:0">
+        <p class="secao__olho">Contato</p>
+        <h2 class="secao__titulo">Fale sobre o seu caso</h2>
+        <p class="secao__apoio">
+          O formulário só monta a mensagem e abre o WhatsApp — nada é gravado no site.
+        </p>
+        {
+          dados.contato?.whatsapp?.exibicao && whatsapp && (
+            <p class="secao__apoio">
+              Ou chame direto:{' '}
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                {dados.contato.whatsapp.exibicao}
+              </a>
+            </p>
+          )
+        }
+      </header>
+      <FormularioContato
+        numeroWhatsapp={dados.contato?.whatsapp?.numero}
+        areas={areas.map((a) => ({ id: a.slug, nome: a.nome }))}
+        abertura={dados.contato?.whatsapp?.mensagem}
+      />
+    </div>
+  </section>
+</Base>

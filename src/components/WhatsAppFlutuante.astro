@@ -1,0 +1,36 @@
+---
+type Props = { whatsapp: string }
+
+const { whatsapp } = Astro.props
+---
+
+<a
+  class="flutuante-wa"
+  href={whatsapp}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-flutuante-wa
+  aria-label="Falar no WhatsApp"
+>
+  <svg class="flutuante-wa__icone" viewBox="0 0 24 24" aria-hidden="true"
+    ><path
+      fill="currentColor"
+      d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.82c4.46 0 8.09 3.63 8.09 8.09 0 4.46-3.63 8.09-8.09 8.09-1.42 0-2.8-.37-4.01-1.07l-.29-.17-3.12.82.83-3.04-.19-.31a8.05 8.05 0 0 1-1.23-4.32c0-4.46 3.63-8.09 8.01-8.09zm4.63 10.3c-.13-.07-.8-.4-.93-.44-.12-.05-.21-.07-.3.07-.09.13-.34.44-.42.53-.08.09-.15.1-.28.03-.13-.07-.55-.2-1.05-.65-.39-.35-.65-.76-.73-.89-.08-.13-.01-.2.06-.27.06-.06.13-.15.2-.23.07-.08.09-.13.13-.22.05-.09.02-.17-.01-.24-.03-.07-.3-.72-.41-.98-.11-.26-.22-.22-.3-.22h-.26c-.09 0-.23.03-.35.17-.12.13-.46.45-.46 1.1 0 .65.47 1.28.54 1.37.07.09.92 1.4 2.23 1.97 1.31.56 1.31.38 1.55.35.24-.02.8-.33.91-.64.12-.32.12-.59.08-.64-.03-.06-.12-.1-.25-.17z"
+    ></path></svg
+  >
+  <span class="flutuante-wa__texto">WhatsApp</span>
+</a>
+
+<script>
+  const botao = document.querySelector<HTMLElement>('[data-flutuante-wa]')
+  const hero = document.querySelector('[data-hero]')
+  if (botao) {
+    const atualizar = () => {
+      const limite = hero ? hero.getBoundingClientRect().bottom : 120
+      if (limite < 40) botao.setAttribute('data-visivel', '')
+      else botao.removeAttribute('data-visivel')
+    }
+    atualizar()
+    window.addEventListener('scroll', atualizar, { passive: true })
+  }
+</script>

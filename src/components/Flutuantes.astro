@@ -1,0 +1,8 @@
+---
+import WhatsAppFlutuante from './WhatsAppFlutuante.astro'
+
+type Props = { whatsapp: string | null }
+const { whatsapp } = Astro.props
+---
+
+{whatsapp ? <WhatsAppFlutuante whatsapp={whatsapp} /> : null}
