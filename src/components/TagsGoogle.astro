@@ -1,8 +1,8 @@
 ---
 /**
  * GA4 / GTM com Consent Mode.
- * Rede só sobe após aceite (LGPD). Se GTM e GA4 estiverem ambos preenchidos,
- * usa só o GTM para evitar pageview duplicado.
+ * Rede só sobe após aceite (LGPD). Com GTM + GA4 no painel, usa só GTM
+ * (configure o GA4 dentro do container para evitar pageview duplo).
  */
 type Props = {
   onde: 'head' | 'body'
@@ -13,7 +13,6 @@ type Props = {
 const { onde, gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
 const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
 const gaIdBruto = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
-/** Com GTM ativo, o container cuida do GA4 — evita contagem dupla. */
 const gaId = gtmId ? '' : gaIdBruto
 const ativo = Boolean(gaId || gtmId)
 const chave = JSON.stringify('bernardo-consentimento-analytics')
@@ -40,43 +39,56 @@ const gtmJson = JSON.stringify(gtmId)
         set:html={`
         (function(gaId,gtmId,chave){
           function instalado(){ return !!window.__tagsGoogleCarregadas; }
-          function instalar(){
+          function lerAceite(){
+            try{return localStorage.getItem(chave)==='aceito';}catch(e){return false;}
+          }
+          function instalar(forcar){
             if(instalado()) return;
-            var aceite=false;
-            try{aceite=localStorage.getItem(chave)==='aceito';}catch(e){}
-            if(!aceite) return;
-            window.__tagsGoogleCarregadas=true;
+            if(!forcar && !lerAceite()) return;
             if(gtmId){
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
                 var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
                 j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
                 j.setAttribute('data-cfasync','false');
+                j.onerror=function(){window.__tagsGoogleCarregadas=false;};
                 f.parentNode.insertBefore(j,f);
               })(window,document,'script','dataLayer',gtmId);
+              window.__tagsGoogleCarregadas=true;
             }
             if(gaId){
               var s=document.createElement('script');
               s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+gaId;
               s.setAttribute('data-cfasync','false');
-              s.onload=function(){gtag('js',new Date());gtag('config',gaId);};
+              s.onload=function(){
+                window.__tagsGoogleCarregadas=true;
+                gtag('js',new Date());
+                gtag('config',gaId);
+              };
+              s.onerror=function(){window.__tagsGoogleCarregadas=false;};
               document.head.appendChild(s);
             }
           }
           window.__carregarTagsGoogle=instalar;
+          function sincronizarConsentimento(){
+            var atual=null;
+            try{atual=localStorage.getItem(chave);}catch(e){}
+            if(atual==='aceito'){
+              gtag('consent','update',{analytics_storage:'granted'});
+              instalar(false);
+            } else {
+              gtag('consent','update',{analytics_storage:'denied'});
+              if(instalado()) location.reload();
+            }
+          }
           function agendar(){
-            if('requestIdleCallback' in window) requestIdleCallback(instalar,{timeout:2500});
-            else setTimeout(instalar,1);
+            if('requestIdleCallback' in window) requestIdleCallback(function(){instalar(false);},{timeout:2500});
+            else setTimeout(function(){instalar(false);},1);
           }
           if(document.readyState==='complete') agendar();
           else window.addEventListener('load',agendar,{once:true});
           window.addEventListener('storage',function(ev){
-            if(ev.key!==chave) return;
-            if(ev.newValue==='aceito'){
-              gtag('consent','update',{analytics_storage:'granted'});
-              instalar();
-            } else {
-              gtag('consent','update',{analytics_storage:'denied'});
-            }
+            if(ev.key!==null && ev.key!==chave) return;
+            sincronizarConsentimento();
           });
         })(${gaJson},${gtmJson},${chave});
       `}
