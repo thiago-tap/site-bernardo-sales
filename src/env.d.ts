@@ -4,7 +4,8 @@ interface Window {
   dataLayer?: unknown[]
   gtag?: (...args: unknown[]) => void
   __tagsGoogleCarregadas?: boolean
-  __carregarTagsGoogle?: () => void
+  __tagsGooglePendentes?: boolean
+  __carregarTagsGoogle?: (forcar?: boolean) => void
 }
 
 interface ImportMetaEnv {

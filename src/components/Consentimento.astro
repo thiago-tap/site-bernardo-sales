@@ -55,36 +55,61 @@ const ativo = Boolean(gaId || gtmId)
             window.dataLayer!.push(arguments)
           }
 
+        function lerSalvo(): string | null {
+          try {
+            return localStorage.getItem(CHAVE)
+          } catch {
+            return null
+          }
+        }
+
+        function gravar(valor: 'aceito' | 'recusado' | null): boolean {
+          try {
+            if (valor) localStorage.setItem(CHAVE, valor)
+            else localStorage.removeItem(CHAVE)
+            return lerSalvo() === valor
+          } catch {
+            return false
+          }
+        }
+
+        function tagsAtivas() {
+          return Boolean(window.__tagsGoogleCarregadas || window.__tagsGooglePendentes)
+        }
+
         function conceder() {
           window.gtag!('consent', 'update', { analytics_storage: 'granted' })
-          window.__carregarTagsGoogle?.()
-          // Pageview após aceite (config do GA ou dataLayer do GTM).
-          window.gtag!('event', 'page_view', {
-            page_title: document.title,
-            page_location: location.href,
-            page_path: location.pathname,
-          })
+          window.__carregarTagsGoogle?.(true)
+        }
+
+        function negar({ recarregarSeTags, persistido }: { recarregarSeTags: boolean; persistido: boolean }) {
+          window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+          // Só recarrega se a recusa ficou gravada — senão o reload reabre com `aceito` velho.
+          if (recarregarSeTags && persistido && tagsAtivas()) {
+            location.reload()
+          }
         }
 
         function aplicar(valor: 'aceito' | 'recusado' | null, { persistir }: { persistir: boolean }) {
-          if (persistir) {
-            try {
-              if (valor) localStorage.setItem(CHAVE, valor)
-              else localStorage.removeItem(CHAVE)
-            } catch {
-              /* ignore */
-            }
-          }
+          let persistido = !persistir
+          if (persistir) persistido = gravar(valor)
           if (valor === 'aceito') {
             aviso.hidden = true
-            conceder()
+            if (persistido || !persistir) conceder()
           } else if (valor === 'recusado') {
             aviso.hidden = true
-            window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+            negar({ recarregarSeTags: persistir, persistido })
           } else {
             aviso.hidden = false
-            window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+            negar({ recarregarSeTags: persistir, persistido })
           }
+        }
+
+        function aplicarDoStorageAtual() {
+          const atual = lerSalvo()
+          if (atual === 'aceito') aplicar('aceito', { persistir: false })
+          else if (atual === 'recusado') aplicar('recusado', { persistir: false })
+          else aplicar(null, { persistir: false })
         }
 
         aviso.querySelectorAll<HTMLButtonElement>('[data-consentir]').forEach((botao) => {
@@ -103,21 +128,11 @@ const ativo = Boolean(gaId || gtmId)
         })
 
         window.addEventListener('storage', (ev) => {
-          if (ev.key !== CHAVE) return
-          if (ev.newValue === 'aceito') aplicar('aceito', { persistir: false })
-          else if (ev.newValue === 'recusado') aplicar('recusado', { persistir: false })
-          else aplicar(null, { persistir: false })
+          if (ev.key !== null && ev.key !== CHAVE) return
+          aplicarDoStorageAtual()
         })
 
-        let salvo: string | null = null
-        try {
-          salvo = localStorage.getItem(CHAVE)
-        } catch {
-          salvo = null
-        }
-        if (salvo === 'aceito') aplicar('aceito', { persistir: false })
-        else if (salvo === 'recusado') aplicar('recusado', { persistir: false })
-        else aplicar(null, { persistir: false })
+        aplicarDoStorageAtual()
       }
     </script>
   ) : null

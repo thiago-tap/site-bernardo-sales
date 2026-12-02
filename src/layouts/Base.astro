@@ -10,6 +10,7 @@ import Flutuantes from '../components/Flutuantes.astro'
 import Nav from '../components/Nav.astro'
 import Rodape from '../components/Rodape.astro'
 import TagsGoogle from '../components/TagsGoogle.astro'
+import { fallback } from '../data/fallback'
 import type { Vitrine } from '../lib/vitrine'
 import { marcaDoSite } from '../lib/vitrine'
 
@@ -27,12 +28,21 @@ const desc = descricao || dados.identidade?.descricao || titulo
 const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
 const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
 const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
-/** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
-const fraseRodape =
-  dados.identidade?.frase?.trim() ||
-  dados.identidade?.lema?.trim() ||
-  dados.inicio?.frase?.trim() ||
-  ''
+/** Preferir texto que difere do seed (mesclarComFallback preenche os dois lados). */
+function fraseNaoSeed(...candidatos: Array<string | undefined>): string {
+  const seeds = new Set(
+    [fallback.inicio?.frase, fallback.identidade?.frase, fallback.identidade?.lema]
+      .map((s) => s?.trim())
+      .filter(Boolean) as string[],
+  )
+  const limpos = candidatos.map((s) => s?.trim()).filter(Boolean) as string[]
+  return limpos.find((s) => !seeds.has(s)) || limpos[0] || ''
+}
+const fraseRodape = fraseNaoSeed(
+  dados.inicio?.frase,
+  dados.identidade?.frase,
+  dados.identidade?.lema,
+)
 const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
 const instagramUrlBruto =
   dados.contato?.instagram?.url?.trim() ||
@@ -49,8 +59,10 @@ const instagramUrl = (() => {
     return ''
   }
 })()
-const gaId = dados.analytics?.gaId?.trim() || ''
-const gtmId = dados.analytics?.gtmId?.trim() || ''
+const gaIdBruto = dados.analytics?.gaId?.trim() || ''
+const gtmIdBruto = dados.analytics?.gtmId?.trim() || ''
+const gaId = /^G-[A-Z0-9]+$/.test(gaIdBruto) ? gaIdBruto : ''
+const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmIdBruto) ? gtmIdBruto : ''
 ---
 
 <!doctype html>
@@ -71,13 +83,13 @@ const gtmId = dados.analytics?.gtmId?.trim() || ''
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:image" content="/marca/icone-270.png" />
-    <TagsGoogle onde="head" gaId={gaId} gtmId={gtmId} />
+    <TagsGoogle onde="head" gaId={gaIdBruto} gtmId={gtmIdBruto} />
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>
   </head>
   <body>
-    <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
+    <TagsGoogle onde="body" gaId={gaIdBruto} gtmId={gtmIdBruto} />
     <div class="pagina">
       <Nav marca={marca} whatsapp={whatsapp} />
       <main>
@@ -95,7 +107,7 @@ const gtmId = dados.analytics?.gtmId?.trim() || ''
       />
     </div>
     <Flutuantes whatsapp={whatsapp} />
-    <Consentimento gaId={gaId} gtmId={gtmId} />
+    <Consentimento gaId={gaIdBruto} gtmId={gtmIdBruto} />
     <script>
       const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const alvos = document.querySelectorAll('.revelar')
