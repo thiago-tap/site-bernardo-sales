@@ -31,12 +31,11 @@ const { whatsapp } = Astro.props
         contato != null &&
         contato.getBoundingClientRect().top < window.innerHeight - 40 &&
         contato.getBoundingClientRect().bottom > 80
+      const aposHero = limiteHero < 40
 
-      if (limiteHero < 40) botao.setAttribute('data-visivel', '')
-      else botao.removeAttribute('data-visivel')
-
-      if (contatoVisivel) botao.setAttribute('data-oculto-contato', '')
-      else botao.removeAttribute('data-oculto-contato')
+      botao.toggleAttribute('data-visivel', aposHero)
+      botao.toggleAttribute('data-oculto-contato', contatoVisivel)
+      botao.inert = !aposHero || contatoVisivel
     }
     atualizar()
     window.addEventListener('scroll', atualizar, { passive: true })

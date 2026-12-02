@@ -18,11 +18,13 @@
   if (botao) {
     const atualizar = () => {
       const limiteHero = hero ? hero.getBoundingClientRect().bottom : 120
-      if (limiteHero < 40) botao.setAttribute('data-visivel', '')
-      else botao.removeAttribute('data-visivel')
+      const visivel = limiteHero < 40
+      botao.toggleAttribute('data-visivel', visivel)
+      botao.inert = !visivel
     }
     botao.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' })
     })
     atualizar()
     window.addEventListener('scroll', atualizar, { passive: true })
