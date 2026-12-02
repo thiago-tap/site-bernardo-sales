@@ -29,20 +29,22 @@ const processo = area.etapas
   whatsapp={whatsapp}
   canonicalPath={area.rota}
 >
-  <section class="envoltorio hero-area revelar">
-    <p class="secao__olho">Área de atuação</p>
-    <h1 class="secao__titulo">{area.headline}</h1>
-    <p class="secao__apoio">{area.apoio}</p>
-    {
-      whatsapp && (
-        <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-          Falar sobre este assunto
-        </a>
-      )
-    }
+  <section class="hero-area" data-hero>
+    <div class="envoltorio">
+      <p class="secao__olho">Área de atuação</p>
+      <h1 class="secao__titulo">{area.headline}</h1>
+      <p class="secao__apoio">{area.apoio}</p>
+      {
+        whatsapp && (
+          <a class="btn btn--claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            Falar sobre este assunto
+          </a>
+        )
+      }
+    </div>
   </section>
 
-  <section class="secao secao--superficie">
+  <section class="secao">
     <div class="envoltorio">
       <header class="secao__cabeca revelar">
         <p class="secao__olho">O que resolve</p>
@@ -55,7 +57,7 @@ const processo = area.etapas
     </div>
   </section>
 
-  <section class="secao">
+  <section class="secao secao--superficie">
     <div class="envoltorio">
       <header class="secao__cabeca revelar">
         <p class="secao__olho">Como funciona</p>
@@ -84,7 +86,7 @@ const processo = area.etapas
     </div>
   </section>
 
-  <section class="secao secao--superficie">
+  <section class="secao">
     <div class="envoltorio">
       <header class="secao__cabeca revelar">
         <p class="secao__olho">Outras áreas</p>
@@ -92,11 +94,15 @@ const processo = area.etapas
       </header>
       <div class="outras-areas revelar">
         {outras.map((a) => (
-          <a class="chip-area" href={a.rota}>
+          <a class="link-texto" href={a.rota}>
             {a.nome}
+            <span aria-hidden="true">→</span>
           </a>
         ))}
-        <a class="chip-area" href="/">Home</a>
+        <a class="link-texto" href="/">
+          Voltar à home
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>

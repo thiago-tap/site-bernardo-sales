@@ -24,13 +24,23 @@ const { whatsapp } = Astro.props
 <script>
   const botao = document.querySelector<HTMLElement>('[data-flutuante-wa]')
   const hero = document.querySelector('[data-hero]')
+  const contato = document.querySelector('[data-contato]')
   if (botao) {
     const atualizar = () => {
-      const limite = hero ? hero.getBoundingClientRect().bottom : 120
-      if (limite < 40) botao.setAttribute('data-visivel', '')
+      const limiteHero = hero ? hero.getBoundingClientRect().bottom : 120
+      const contatoVisivel =
+        contato != null &&
+        contato.getBoundingClientRect().top < window.innerHeight - 40 &&
+        contato.getBoundingClientRect().bottom > 80
+
+      if (limiteHero < 40) botao.setAttribute('data-visivel', '')
       else botao.removeAttribute('data-visivel')
+
+      if (contatoVisivel) botao.setAttribute('data-oculto-contato', '')
+      else botao.removeAttribute('data-oculto-contato')
     }
     atualizar()
     window.addEventListener('scroll', atualizar, { passive: true })
+    window.addEventListener('resize', atualizar)
   }
 </script>
