@@ -7,39 +7,69 @@ type Props = {
 }
 
 const { marca, telefone, whatsapp, email } = Astro.props
+
+const areas = [
+  { nome: 'Direito de Família', rota: '/familia/' },
+  { nome: 'Inventário e Sucessões', rota: '/inventario-e-sucessoes/' },
+  { nome: 'Direito Imobiliário', rota: '/imoveis/' },
+  { nome: 'Nacionalidade e Vistos', rota: '/nacionalidade-e-vistos/' },
+]
 ---
 
 <footer class="rodape">
   <div class="envoltorio rodape__interno">
-    <p class="rodape__marca">
-      <img
-        class="rodape__icone"
-        src="/marca/icone-192.png"
-        width="36"
-        height="36"
-        alt=""
-        decoding="async"
-      />
-      <span>{marca}</span>
-    </p>
-    <p>Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
-    <p>
-      {
-        telefone && whatsapp ? (
-          <>
-            WhatsApp:{' '}
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-              {telefone}
-            </a>
-          </>
-        ) : null
-      }
-      {telefone && email ? ' · ' : null}
-      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
-    </p>
-    <p>
-      <a href="/privacidade/">Privacidade</a>
-    </p>
+    <div class="rodape__col">
+      <p class="rodape__marca">
+        <img
+          class="rodape__icone"
+          src="/marca/icone-192.png"
+          width="36"
+          height="36"
+          alt=""
+          decoding="async"
+        />
+        <span>{marca}</span>
+      </p>
+      <p>Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
+    </div>
+
+    <div class="rodape__col">
+      <h3>Áreas</h3>
+      <ul>
+        {areas.map((a) => (
+          <li>
+            <a href={a.rota}>{a.nome}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rodape__col">
+      <h3>Contato</h3>
+      <ul>
+        {
+          telefone && whatsapp ? (
+            <li>
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                WhatsApp {telefone}
+              </a>
+            </li>
+          ) : null
+        }
+        {email ? (
+          <li>
+            <a href={`mailto:${email}`}>{email}</a>
+          </li>
+        ) : null}
+        <li>
+          <a href="/#contato">Formulário</a>
+        </li>
+        <li>
+          <a href="/privacidade/">Privacidade</a>
+        </li>
+      </ul>
+    </div>
+
     <p class="rodape__credito">
       Site por{' '}
       <a href="https://estudiosites.com.br" target="_blank" rel="noopener noreferrer"

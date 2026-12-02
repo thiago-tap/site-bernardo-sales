@@ -43,9 +43,21 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
   canonicalPath="/"
 >
   <section class="hero" data-hero>
-    <div class="envoltorio hero__conteudo">
+    <div class="hero__media">
+      <img
+        class="hero__foto"
+        src={retrato}
+        alt={`Retrato de ${marca}`}
+        width="1200"
+        height="1500"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero__conteudo">
       <p class="hero__especialidade">{especialidade}</p>
       <h1 class="hero__marca">
+        <span class="sr-only">{marca}</span>
         <img
           class="hero__logo"
           src="/marca/logo.png"
@@ -60,12 +72,12 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
       <div class="hero__acoes">
         {
           whatsapp && (
-            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a class="btn btn--claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
               Falar no WhatsApp
             </a>
           )
         }
-        <a class="btn btn--fantasma" href="#areas">Ver áreas de atuação</a>
+        <a class="btn btn--fantasma" href="#areas">Ver áreas</a>
       </div>
     </div>
   </section>
@@ -76,17 +88,19 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
         <p class="secao__olho">Áreas de atuação</p>
         <h2 class="secao__titulo">Onde posso ajudar</h2>
         <p class="secao__apoio">
-          Resumos objetivos na home — cada área tem uma página com mais detalhes do atendimento.
+          Resumos objetivos na home — cada área tem uma página com o detalhe do atendimento.
         </p>
       </header>
-      <div class="grade-areas">
+      <div class="lista-areas">
         {
-          areas.map((area) => (
-            <a class="card-area revelar" href={area.rota}>
-              <p class="card-area__selo">Área</p>
-              <h3 class="card-area__nome">{area.nome}</h3>
-              <p class="card-area__resumo">{area.resumo}</p>
-              <p class="card-area__link">Conhecer esta área →</p>
+          areas.map((area, i) => (
+            <a class="link-area revelar" href={area.rota}>
+              <span class="link-area__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="link-area__corpo">
+                <h3 class="link-area__nome">{area.nome}</h3>
+                <p class="link-area__resumo">{area.resumo}</p>
+              </span>
+              <span class="link-area__seta" aria-hidden="true">→</span>
             </a>
           ))
         }
@@ -138,19 +152,19 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
     </div>
   </section>
 
-  <section class="secao" id="sobre">
+  <section class="secao secao--marrom" id="sobre">
     <div class="envoltorio sobre-grade">
       <img
         class="sobre-retrato revelar"
         src={retrato}
         alt={`Retrato de ${marca}`}
         width="720"
-        height="1280"
+        height="900"
         loading="lazy"
         decoding="async"
       />
       <div class="sobre-texto revelar">
-        <header class="secao__cabeca" style="margin-bottom:0.5rem">
+        <header class="secao__cabeca" style="margin-bottom:0.35rem">
           <p class="secao__olho">Sobre</p>
           <h2 class="secao__titulo">{sobreTitulo}</h2>
         </header>
@@ -168,12 +182,12 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
 
   {
     depoimentos.length > 0 && (
-      <section class="secao secao--superficie" id="depoimentos">
+      <section class="secao" id="depoimentos">
         <div class="envoltorio">
           <header class="secao__cabeca revelar">
             <p class="secao__olho">Depoimentos</p>
             <h2 class="secao__titulo">Quem foi atendido recomenda</h2>
-            <p class="secao__apoio">Relatos de clientes — editáveis no painel.</p>
+            <p class="secao__apoio">Relatos de quem confiou o caso ao escritório.</p>
           </header>
           <div class="grade-depo">
             {depoimentos.map((dep) => (
@@ -193,11 +207,12 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
 
   {
     faq.length > 0 && (
-      <section class="secao" id="faq">
-        <div class="envoltorio">
+      <section class="secao secao--superficie" id="faq">
+        <div class="envoltorio faq-grade">
           <header class="secao__cabeca revelar">
             <p class="secao__olho">FAQ</p>
             <h2 class="secao__titulo">Perguntas frequentes</h2>
+            <p class="secao__apoio">Respostas objetivas antes do primeiro contato.</p>
           </header>
           <div class="faq revelar">
             {faq.map((item) => (
@@ -212,14 +227,12 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
     )
   }
 
-  <section class="secao secao--superficie" id="contato">
+  <section class="secao" id="contato" data-contato>
     <div class="envoltorio contato-grade">
       <header class="secao__cabeca revelar" style="margin-bottom:0">
         <p class="secao__olho">Contato</p>
         <h2 class="secao__titulo">Fale sobre o seu caso</h2>
-        <p class="secao__apoio">
-          O formulário só monta a mensagem e abre o WhatsApp — nada é gravado no site.
-        </p>
+        <p class="secao__apoio">Você continua a conversa no WhatsApp.</p>
         {
           dados.contato?.whatsapp?.exibicao && whatsapp && (
             <p class="secao__apoio">

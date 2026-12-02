@@ -33,7 +33,7 @@ const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={desc} />
-    <meta name="theme-color" content="#6E4B2E" />
+    <meta name="theme-color" content="#2C2118" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={desc} />
@@ -63,5 +63,25 @@ const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
       />
     </div>
     <Flutuantes whatsapp={whatsapp} />
+    <script>
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const alvos = document.querySelectorAll('.revelar')
+      if (reduzir || !('IntersectionObserver' in window)) {
+        alvos.forEach((el) => el.classList.add('revelar--visivel'))
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('revelar--visivel')
+                io.unobserve(entry.target)
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        )
+        alvos.forEach((el) => io.observe(el))
+      }
+    </script>
   </body>
 </html>
