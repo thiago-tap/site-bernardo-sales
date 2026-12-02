@@ -277,107 +277,142 @@ a {
   }
 }
 
-/* ——— Hero home ——— */
+/* ——— Hero home (estilo legado: papel + foto diagonal) ——— */
 .hero {
   position: relative;
-  display: grid;
-  min-height: 0;
+  min-height: min(72vh, 34rem);
   overflow: hidden;
-  background: var(--marrom);
-  color: var(--creme);
+  background: var(--papel);
+  color: var(--marrom);
+  isolation: isolate;
 }
 
 .hero__media {
   position: relative;
-  height: min(42vh, 20rem);
+  height: min(38vh, 16.5rem);
+  overflow: hidden;
+}
+
+.hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--marrom) 28%, transparent);
+  pointer-events: none;
 }
 
 .hero__foto {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 14%;
+  object-position: 30% 42%;
+  filter: saturate(0.88) contrast(1.03);
+}
+
+.hero__grade {
+  position: relative;
+  z-index: 1;
 }
 
 .hero__conteudo {
   display: grid;
-  gap: 1.05rem;
+  gap: 1rem;
   align-content: start;
-  padding: 1.75rem var(--pad) 2.5rem;
-  background: var(--marrom);
-  position: relative;
-  z-index: 1;
-  animation: subir 0.95s ease both;
+  padding: 1.85rem 0 2.75rem;
+  max-width: 36rem;
+  animation: subir 0.85s ease both;
 }
 
 .hero__especialidade {
   margin: 0;
   font-size: 0.78rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ouro);
+  color: var(--marrom-medio);
 }
 
-.hero__marca {
+.hero__titulo {
   margin: 0;
-}
-
-.hero__logo {
-  display: block;
-  width: min(100%, 18rem);
-  height: auto;
-  filter: drop-shadow(0 10px 28px color-mix(in srgb, #000 40%, transparent));
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.85rem, 4.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--marrom);
+  max-width: 16ch;
 }
 
 .hero__frase {
   margin: 0;
-  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  font-size: clamp(1.02rem, 2vw, 1.12rem);
   max-width: 32rem;
-  color: color-mix(in srgb, var(--creme) 92%, transparent);
+  color: var(--texto-suave);
 }
 
 .hero__acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.btn--linha {
+  background: transparent;
+  color: var(--marrom);
+  border: 1px solid color-mix(in srgb, var(--marrom) 35%, transparent);
+}
+
+.btn--linha:hover {
+  background: color-mix(in srgb, var(--marrom) 6%, transparent);
+  filter: none;
 }
 
 @media (width >= 52rem) {
   .hero {
-    grid-template-columns: minmax(22rem, 0.95fr) minmax(0, 1.05fr);
-    min-height: min(88vh, 44rem);
+    min-height: min(84vh, 42rem);
+    display: grid;
+    align-items: center;
   }
 
   .hero__media {
-    order: 2;
+    position: absolute;
+    inset: 0;
     height: auto;
-    min-height: 100%;
+    z-index: 0;
+    /* Diagonal no estilo do site atual */
+    clip-path: polygon(64% 0, 100% 0, 100% 100%, 48% 100%);
+  }
+
+  .hero__media::after {
+    background:
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--papel) 88%, transparent) 0%,
+        color-mix(in srgb, var(--papel) 18%, transparent) 22%,
+        color-mix(in srgb, var(--marrom) 24%, transparent) 100%
+      );
   }
 
   .hero__foto {
     position: absolute;
     inset: 0;
-    object-position: center 18%;
+    width: 100%;
+    height: 100%;
+    object-position: 18% 45%;
+  }
+
+  .hero__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    min-height: inherit;
+    padding-block: clamp(3.5rem, 9vh, 5.5rem);
   }
 
   .hero__conteudo {
-    order: 1;
-    align-content: center;
-    justify-items: start;
-    max-width: none;
-    padding: clamp(3rem, 8vh, 5rem) clamp(2rem, 5vw, 4.5rem);
-    background:
-      linear-gradient(
-        90deg,
-        var(--marrom) 0%,
-        var(--marrom) 78%,
-        color-mix(in srgb, var(--marrom) 70%, transparent) 100%
-      );
-  }
-
-  .hero__logo {
-    width: min(100%, 20rem);
+    grid-column: 1;
+    padding: 0;
+    max-width: 30rem;
+    padding-right: 1.5rem;
   }
 }
 

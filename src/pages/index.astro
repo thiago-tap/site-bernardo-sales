@@ -43,41 +43,34 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
   canonicalPath="/"
 >
   <section class="hero" data-hero>
-    <div class="hero__media">
+    <div class="hero__media" aria-hidden="true">
       <img
         class="hero__foto"
-        src={retrato}
-        alt={`Retrato de ${marca}`}
-        width="1200"
-        height="1500"
+        src="/marca/hero-assinatura.png"
+        alt=""
+        width="1094"
+        height="900"
         decoding="async"
         fetchpriority="high"
       />
     </div>
-    <div class="hero__conteudo">
-      <p class="hero__especialidade">{especialidade}</p>
-      <h1 class="hero__marca">
-        <span class="sr-only">{marca}</span>
-        <img
-          class="hero__logo"
-          src="/marca/logo.png"
-          width="350"
-          height="100"
-          alt={marca}
-          decoding="async"
-          fetchpriority="high"
-        />
-      </h1>
-      <p class="hero__frase">{frase}</p>
-      <div class="hero__acoes">
-        {
-          whatsapp && (
-            <a class="btn btn--claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              Falar no WhatsApp
-            </a>
-          )
-        }
-        <a class="btn btn--fantasma" href="#areas">Ver áreas</a>
+    <div class="envoltorio hero__grade">
+      <div class="hero__conteudo">
+        <p class="hero__especialidade">{especialidade}</p>
+        <h1 class="hero__titulo">
+          Precisa de advogado em família, inventário, imóveis, nacionalidade ou vistos?
+        </h1>
+        <p class="hero__frase">{frase}</p>
+        <div class="hero__acoes">
+          {
+            whatsapp && (
+              <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+                Falar com o advogado
+              </a>
+            )
+          }
+          <a class="btn btn--linha" href="#areas">Ver áreas</a>
+        </div>
       </div>
     </div>
   </section>
