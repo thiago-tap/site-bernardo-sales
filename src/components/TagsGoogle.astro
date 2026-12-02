@@ -1,7 +1,8 @@
 ---
 /**
- * GA4 / GTM com Consent Mode (igual Maicon / tema plataforma).
- * IDs vêm da vitrine (Configurações no painel).
+ * GA4 / GTM com Consent Mode.
+ * Rede só sobe após aceite (LGPD). Se GTM e GA4 estiverem ambos preenchidos,
+ * usa só o GTM para evitar pageview duplicado.
  */
 type Props = {
   onde: 'head' | 'body'
@@ -10,8 +11,10 @@ type Props = {
 }
 
 const { onde, gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
-const gaId = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
 const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
+const gaIdBruto = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
+/** Com GTM ativo, o container cuida do GA4 — evita contagem dupla. */
+const gaId = gtmId ? '' : gaIdBruto
 const ativo = Boolean(gaId || gtmId)
 const chave = JSON.stringify('bernardo-consentimento-analytics')
 const gaJson = JSON.stringify(gaId)
@@ -35,9 +38,13 @@ const gtmJson = JSON.stringify(gtmId)
         is:inline
         data-cfasync="false"
         set:html={`
-        (function(gaId,gtmId){
+        (function(gaId,gtmId,chave){
+          function instalado(){ return !!window.__tagsGoogleCarregadas; }
           function instalar(){
-            if(window.__tagsGoogleCarregadas) return;
+            if(instalado()) return;
+            var aceite=false;
+            try{aceite=localStorage.getItem(chave)==='aceito';}catch(e){}
+            if(!aceite) return;
             window.__tagsGoogleCarregadas=true;
             if(gtmId){
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
@@ -55,29 +62,27 @@ const gtmJson = JSON.stringify(gtmId)
               document.head.appendChild(s);
             }
           }
+          window.__carregarTagsGoogle=instalar;
           function agendar(){
             if('requestIdleCallback' in window) requestIdleCallback(instalar,{timeout:2500});
             else setTimeout(instalar,1);
           }
           if(document.readyState==='complete') agendar();
           else window.addEventListener('load',agendar,{once:true});
-        })(${gaJson},${gtmJson});
+          window.addEventListener('storage',function(ev){
+            if(ev.key!==chave) return;
+            if(ev.newValue==='aceito'){
+              gtag('consent','update',{analytics_storage:'granted'});
+              instalar();
+            } else {
+              gtag('consent','update',{analytics_storage:'denied'});
+            }
+          });
+        })(${gaJson},${gtmJson},${chave});
       `}
       />
     </>
   ) : null
 }
 
-{
-  ativo && onde === 'body' && gtmId ? (
-    <noscript>
-      <iframe
-        src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-        height="0"
-        width="0"
-        style="display:none;visibility:hidden"
-        title="Google Tag Manager"
-      />
-    </noscript>
-  ) : null
-}
+{/* body: sem noscript GTM — sem JS não dá para checar consentimento (LGPD). */}

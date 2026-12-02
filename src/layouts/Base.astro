@@ -27,15 +27,28 @@ const desc = descricao || dados.identidade?.descricao || titulo
 const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
 const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
 const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
+/** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
 const fraseRodape =
-  dados.inicio?.frase?.trim() ||
   dados.identidade?.frase?.trim() ||
   dados.identidade?.lema?.trim() ||
+  dados.inicio?.frase?.trim() ||
   ''
 const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
-const instagramUrl =
+const instagramUrlBruto =
   dados.contato?.instagram?.url?.trim() ||
   (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const instagramUrl = (() => {
+  if (!instagramUrlBruto) return ''
+  try {
+    const u = new URL(instagramUrlBruto)
+    if (u.protocol !== 'https:') return ''
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 'instagram.com' && host !== 'instagr.am') return ''
+    return u.toString()
+  } catch {
+    return ''
+  }
+})()
 const gaId = dados.analytics?.gaId?.trim() || ''
 const gtmId = dados.analytics?.gtmId?.trim() || ''
 ---
@@ -78,6 +91,7 @@ const gtmId = dados.analytics?.gtmId?.trim() || ''
         email={dados.contato?.email}
         instagramUrl={instagramUrl || undefined}
         instagramUsuario={instagramUsuario || undefined}
+        mostrarCookies={Boolean(gaId || gtmId)}
       />
     </div>
     <Flutuantes whatsapp={whatsapp} />

@@ -7,9 +7,11 @@ type Props = {
   email?: string
   instagramUrl?: string
   instagramUsuario?: string
+  mostrarCookies?: boolean
 }
 
-const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario } = Astro.props
+const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario, mostrarCookies = false } =
+  Astro.props
 const ano = new Date().getFullYear()
 
 const areas = [
@@ -18,6 +20,21 @@ const areas = [
   { nome: 'Imóveis', rota: '/imoveis/' },
   { nome: 'Nacionalidade e vistos', rota: '/nacionalidade-e-vistos/' },
 ]
+
+function urlInstagramSegura(bruta?: string): string | undefined {
+  if (!bruta?.trim()) return undefined
+  try {
+    const u = new URL(bruta.trim())
+    if (u.protocol !== 'https:') return undefined
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 'instagram.com' && host !== 'instagr.am') return undefined
+    return u.toString()
+  } catch {
+    return undefined
+  }
+}
+
+const igHref = urlInstagramSegura(instagramUrl)
 ---
 
 <footer class="rodape">
@@ -57,6 +74,13 @@ const areas = [
         <li>
           <a href="/privacidade/">Privacidade</a>
         </li>
+        {
+          mostrarCookies ? (
+            <li>
+              <a href="/privacidade/#cookies" data-reabrir-consentimento>Cookies</a>
+            </li>
+          ) : null
+        }
       </ul>
     </nav>
 
@@ -69,8 +93,8 @@ const areas = [
         ) : null
       }
       {
-        instagramUrl ? (
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+        igHref ? (
+          <a href={igHref} target="_blank" rel="noopener noreferrer">
             @{instagramUsuario || 'Instagram'}
           </a>
         ) : null
