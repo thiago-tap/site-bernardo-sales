@@ -281,7 +281,7 @@ a {
 .hero {
   position: relative;
   display: grid;
-  min-height: min(92vh, 48rem);
+  min-height: 0;
   overflow: hidden;
   background: var(--marrom);
   color: var(--creme);
@@ -289,29 +289,22 @@ a {
 
 .hero__media {
   position: relative;
-  min-height: 18rem;
+  height: min(42vh, 20rem);
 }
 
 .hero__foto {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 12%;
+  object-position: center 14%;
 }
 
 .hero__conteudo {
   display: grid;
   gap: 1.05rem;
-  align-content: end;
-  padding: clamp(2rem, 6vh, 3.5rem) var(--pad) clamp(2.5rem, 7vh, 4rem);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--marrom) 15%, transparent) 0%,
-      color-mix(in srgb, var(--marrom) 88%, transparent) 35%,
-      var(--marrom) 100%
-    );
-  margin-top: -7rem;
+  align-content: start;
+  padding: 1.75rem var(--pad) 2.5rem;
+  background: var(--marrom);
   position: relative;
   z-index: 1;
   animation: subir 0.95s ease both;
@@ -358,6 +351,7 @@ a {
 
   .hero__media {
     order: 2;
+    height: auto;
     min-height: 100%;
   }
 
@@ -369,7 +363,6 @@ a {
 
   .hero__conteudo {
     order: 1;
-    margin-top: 0;
     align-content: center;
     justify-items: start;
     max-width: none;
