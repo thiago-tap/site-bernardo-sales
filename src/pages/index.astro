@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import CarrosselDepoimentos from '../components/CarrosselDepoimentos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
 import {
   areasParaHome,
@@ -181,16 +182,8 @@ const retrato = urlRetratoSobre(dados) || '/marca/retrato.png'
             <h2 class="secao__titulo">Quem foi atendido recomenda</h2>
             <p class="secao__apoio">Relatos de quem confiou o caso ao escritório.</p>
           </header>
-          <div class="grade-depo">
-            {depoimentos.map((dep) => (
-              <blockquote class="depoimento revelar">
-                <p class="depoimento__texto">“{dep.texto}”</p>
-                <p class="depoimento__meta">
-                  — {dep.casal}
-                  {dep.local ? ` · ${dep.local}` : ''}
-                </p>
-              </blockquote>
-            ))}
+          <div class="revelar">
+            <CarrosselDepoimentos depoimentos={depoimentos} />
           </div>
         </div>
       </section>
