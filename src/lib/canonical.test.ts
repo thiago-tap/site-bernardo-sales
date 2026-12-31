@@ -67,5 +67,7 @@ describe('redirect de barra final', () => {
     assert.equal(destinoRedirectBarraFinal('GET', '/favicon.png', ''), undefined)
     assert.equal(destinoRedirectBarraFinal('GET', '/marca/icone-192.png', ''), undefined)
     assert.equal(destinoRedirectBarraFinal('POST', '/familia', '?x=1'), undefined)
+    assert.equal(destinoRedirectBarraFinal('GET', '/nao-existe', ''), undefined)
+    assert.equal(destinoRedirectBarraFinal('GET', '//evil.example', ''), undefined)
   })
 })

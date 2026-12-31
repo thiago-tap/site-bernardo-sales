@@ -1,10 +1,16 @@
+import { areas } from './areas'
 import { origemPublica } from './sitemap'
 
 const METODOS_COM_REDIRECT = new Set(['GET', 'HEAD'])
+const PAGINAS_INTERNAS_SEM_BARRA = new Set([
+  ...areas.map((area) => area.rota.replace(/\/$/, '')),
+  '/privacidade',
+])
 
 /** Caminho da página com barra inicial e final, sem query nem hash. */
 export function caminhoCanonico(caminho: string): string {
   const semQuery = caminho.split(/[?#]/, 1)[0] || '/'
+  if (semQuery.startsWith('//')) return '/'
   const comBarraInicial = semQuery.startsWith('/') ? semQuery : `/${semQuery}`
   if (comBarraInicial === '/') return '/'
   return comBarraInicial.endsWith('/') ? comBarraInicial : `${comBarraInicial}/`
@@ -20,18 +26,9 @@ export function urlCanonica(
   return `${origem}${caminhoCanonico(caminho)}`
 }
 
-function ultimoSegmento(caminho: string): string {
-  const partes = caminho.split('/').filter(Boolean)
-  return partes[partes.length - 1] || ''
-}
-
-function pareceArquivo(caminho: string): boolean {
-  return ultimoSegmento(caminho).includes('.')
-}
-
 /**
  * 301 da página interna sem barra final para a versão com barra.
- * Arquivos, endpoints com extensão e métodos que não são GET/HEAD ficam de fora.
+ * Só as rotas conhecidas entram; arquivos, endpoints, POST e caminhos `//` ficam de fora.
  */
 export function destinoRedirectBarraFinal(
   metodo: string,
@@ -39,8 +36,7 @@ export function destinoRedirectBarraFinal(
   busca = '',
 ): string | undefined {
   if (!METODOS_COM_REDIRECT.has(metodo.toUpperCase())) return undefined
-  if (!caminho.startsWith('/') || caminho === '/' || caminho.endsWith('/')) return undefined
-  if (pareceArquivo(caminho)) return undefined
+  if (!PAGINAS_INTERNAS_SEM_BARRA.has(caminho)) return undefined
   const query = busca && !busca.startsWith('?') ? `?${busca}` : busca
   return `${caminho}/${query}`
 }
