@@ -9,6 +9,7 @@ import Flutuantes from '../components/Flutuantes.astro'
 import Nav from '../components/Nav.astro'
 import Rodape from '../components/Rodape.astro'
 import TagsGoogle from '../components/TagsGoogle.astro'
+import { urlCanonica } from '../lib/canonical'
 import type { Vitrine } from '../lib/vitrine'
 import { marcaDoSite } from '../lib/vitrine'
 
@@ -24,8 +25,7 @@ const { titulo, descricao, dados, whatsapp, canonicalPath = '/' } = Astro.props
 const marca = marcaDoSite(dados)
 const desc = descricao || dados.identidade?.descricao || titulo
 const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
-const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
-const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
+const canonical = urlCanonica(dados.tenant?.url, Astro.url.origin, canonicalPath || Astro.url.pathname)
 /** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
 const fraseRodape =
   dados.identidade?.frase?.trim() ||
